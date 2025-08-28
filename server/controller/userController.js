@@ -1,4 +1,5 @@
 const User = require("../model/users");
+const { generateToken } = require("../utils/jwt");
 
 const register = async (req, res) => {
   try {
@@ -22,10 +23,24 @@ const register = async (req, res) => {
     // Save user to database
     const response = await newUser.save();
 
+    const payload = {
+      id: response._id,
+      username: response.name,
+    };
+    const token = generateToken(payload);
+
+    // Set token as secure cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 3600000,
+    });
+
     // Send response
     res.status(201).json({
       message: "User Registered Successfully",
-      response,
+      user: response,
     });
   } catch (error) {
     console.log(error);
@@ -47,11 +62,24 @@ const login = async (req, res) => {
     if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({ message: "Invalid Username or Password" });
     }
-    
+
+    const payload = {
+      id: user._id,
+      username: user.name,
+    };
+    const token = generateToken(payload);
+    // Set token as secure cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 3600000,
+    });
 
     // Send response
     res.status(200).json({
-      message: "User Login Successfully"
+      message: "User Login Successfully",
+      user: user,
     });
   } catch (error) {
     console.log(error);
@@ -59,4 +87,21 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+const getUserProfile = async (req, res) => {
+  try {
+    if (!req.user) {
+      return res.status(404).json({ message: "User Not Found" });
+    }
+
+    res.status(200).json({
+      id: req.user.id,
+      name: req.user.name,
+      email: req.user.email,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
+module.exports = { register, login, getUserProfile };
