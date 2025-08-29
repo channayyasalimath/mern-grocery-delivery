@@ -104,4 +104,23 @@ const getUserProfile = async (req, res) => {
   }
 };
 
-module.exports = { register, login, getUserProfile };
+
+const logout = async (req, res) => {
+  try {
+   res.clearCookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      
+    });
+
+    res.status(200).json({
+      message:"Logged Out"
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
+module.exports = { register, login, getUserProfile, logout };
