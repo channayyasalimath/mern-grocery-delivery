@@ -61,10 +61,43 @@ const productById = async(req, res) => {
 const changeStock = (req, res) => {};
 
 //Edit Product
-const updateProduct = (req, res) => {};
+const updateProduct =async (req, res) => {
+    try{
+
+        const productId=req.params.id;
+        const updatedProductData=req.body;
+        const product=await Product.findByIdAndUpdate(productId,updatedProductData,{
+            new:true,
+            runValidators:true
+        })
+        if(!product){
+            return res.status(404).json({message:"Product Not Found"});
+        }else{
+            return res.status(200).json({message:"Product Updated Successfully", product})
+        }
+    }catch(error){
+        console.log(error);
+        res.status(500).json({error:"Internal Server Error"})
+    }
+};
 
 //Delete Product
-const deleteProduct = (req, res) => {};
+const deleteProduct = async(req, res) => {
+    try{
+
+        const productId=req.params.id;
+        
+        const product=await Product.findByIdAndDelete(productId)
+        if(!product){
+            return res.status(404).json({message:"Product Not Found"});
+        }else{
+            return res.status(200).json({message:"Product Removed Successfully"})
+        }
+    }catch(error){
+        console.log(error);
+        res.status(500).json({error:"Internal Server Error"})
+    }
+};
 
 module.exports = {
   addProduct,
