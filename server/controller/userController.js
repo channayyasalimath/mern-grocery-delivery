@@ -3,7 +3,7 @@ const { generateToken } = require("../utils/jwt");
 
 const register = async (req, res) => {
   try {
-    const { name, email, password, address } = req.body;
+    const { name, email, password, address, role } = req.body;
     if (!name || !email || !password || !address)
       return res.status(401).json({ message: "Missing Details" });
 
@@ -12,12 +12,16 @@ const register = async (req, res) => {
     if (existingUser) {
       return res.status(400).json({ message: "User Already Registered" });
     }
+
+    const validRoles = ["user", "admin"];
+    const assignedRole = validRoles.includes(role) ? role : "user";
     // Create new user instance
     const newUser = new User({
       name,
       email,
       password,
       address,
+      role: assignedRole,
     });
 
     // Save user to database
@@ -26,6 +30,7 @@ const register = async (req, res) => {
     const payload = {
       id: response._id,
       username: response.name,
+      role: response.role,
     };
     const token = generateToken(payload);
 
@@ -66,6 +71,7 @@ const login = async (req, res) => {
     const payload = {
       id: user._id,
       username: user.name,
+      role: user.role,
     };
     const token = generateToken(payload);
     // Set token as secure cookie
@@ -104,18 +110,16 @@ const getUserProfile = async (req, res) => {
   }
 };
 
-
 const logout = async (req, res) => {
   try {
-   res.clearCookie("token", token, {
+    res.clearCookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      
     });
 
     res.status(200).json({
-      message:"Logged Out"
+      message: "Logged Out",
     });
   } catch (error) {
     console.log(error);
