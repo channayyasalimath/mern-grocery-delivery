@@ -15,8 +15,15 @@ dotenv.config();
 const connectDB=require("./config/db");
 connectDB();
 
+// Cloudinary
+const connectCloudinary = require("./config/cloudinary");
+connectCloudinary();
+
 const userRoutes=require("./routes/usersRoute");
 app.use('/api/users',userRoutes)
+
+const productRoutes=require("./routes/productRoute");
+app.use("/api/products", productRoutes);
 
 app.get('/',(req,res)=>{
     res.send("Welcome To Grocery Store")
