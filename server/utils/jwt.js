@@ -25,4 +25,12 @@ const generateToken = (userData) => {
   return jwt.sign(userData, process.env.JWT_SECRET, { expiresIn: "1h" });
 };
 
-module.exports = { jwtAuthMiddleware, generateToken };
+// const isAdmin=(req,res,next)=>{
+//   if(req.user && req.user.role==="admin"){
+//     next()
+//   }else{
+//     res.status(403).json({message:"Admin Access denied"})
+//   }
+// }
+
+module.exports = { jwtAuthMiddleware, generateToken, isAdmin };

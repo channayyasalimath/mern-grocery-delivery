@@ -58,7 +58,22 @@ const productById = async(req, res) => {
 };
 
 //Change Product Instock
-const changeStock = (req, res) => {};
+const changeStock = async(req, res) => {
+    try{
+
+        const productId = req.params.id;
+    const { inStock } = req.body;
+        const product=await Product.findByIdAndUpdate(productId,inStock)
+        if(!product){
+            return res.status(404).json({message:"Product Not Found"});
+        }else{
+            return res.status(200).json({message:"Stock updated successfully", product})
+        }
+    }catch(error){
+        console.log(error);
+        res.status(500).json({error:"Internal Server Error"})
+    }
+};
 
 //Edit Product
 const updateProduct =async (req, res) => {
